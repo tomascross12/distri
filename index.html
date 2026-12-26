@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Distribuidora Lucero — Portal de Clientes y Pedidos</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #f59e0b;
+      --primary-hover: #d97706;
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --warn: #eab308;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; border-radius: 8px; transition: 0.15s ease; }
+    .hidden { display: none !important; }
+
+    /* LOGIN */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #0f172a;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+    }
+    .brand h1 { font-size: 1.25rem; line-height: 1.2; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 700;
+      padding: 11px 14px;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+    .btn-secondary:hover { border-color: var(--primary); }
+    .btn-ok { background: var(--ok); color: #052e16; font-weight: 700; padding: 8px 12px; }
+    .btn-danger { background: var(--danger); color: #fff; font-weight: 600; padding: 8px 12px; }
+    .demo-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .demo-btns button {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 6px;
+      font-size: 0.78rem;
+    }
+    .demo-btns button:hover { color: var(--text); border-color: var(--primary); }
+    .error-msg { color: #fca5a5; font-size: 0.85rem; margin-bottom: 10px; }
+    .note { font-size: 0.78rem; color: var(--muted); margin-top: 14px; line-height: 1.4; }
+
+    /* APP */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    main { max-width: 1120px; margin: 0 auto; padding: 18px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      font-weight: 600;
+    }
+    .tab-btn.active { background: var(--primary); color: #0f172a; border-color: var(--primary); }
+
+    .controls {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .controls input { flex: 1; min-width: 220px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .controls select { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card .cat { font-size: 0.72rem; color: var(--primary); font-weight: 700; text-transform: uppercase; }
+    .card h3 { font-size: 1rem; margin: 4px 0; }
+    .card .sku { font-size: 0.78rem; color: var(--muted); }
+    .card .price { font-size: 1.15rem; font-weight: 800; margin-top: 6px; }
+    .card-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* ORDERS */
+    .order-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .order-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    }
+    .pill-urgent { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .pill-normal { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+    .progress-bar {
+      height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-bottom: 12px;
+    }
+    .progress-fill { height: 100%; background: var(--ok); transition: 0.2s ease; }
+    .item-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 0;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 600px) {
+      .item-row { grid-template-columns: 1fr; }
+    }
+    .status-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .status-btn {
+      padding: 5px 9px; font-size: 0.78rem; background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+    }
+    .status-btn.active-pendiente { background: #334155; color: #fff; border-color: #64748b; }
+    .status-btn.active-listo { background: rgba(34,197,94,0.2); color: #86efac; border-color: var(--ok); }
+    .status-btn.active-falta { background: rgba(239,68,68,0.2); color: #fca5a5; border-color: var(--danger); }
+
+    /* CART DRAWER */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 40;
+      display: flex; justify-content: flex-end;
+    }
+    .drawer {
+      width: 100%; max-width: 400px; background: var(--surface); height: 100%;
+      padding: 18px; display: flex; flex-direction: column; border-left: 1px solid var(--border);
+    }
+    .drawer-body { flex: 1; overflow-y: auto; margin: 12px 0; }
+    .cart-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+    .qty-ctrl button { width: 26px; height: 26px; background: var(--bg); border: 1px solid var(--border); }
+
+    @media print {
+      header, .tabs, .controls, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .order-card, .card { border-color: #ccc; background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-icon">DL</div>
+        <div>
+          <h1>Distribuidora Lucero</h1>
+          <p>Catálogo de ferretería y control de pedidos</p>
+        </div>
+      </div>
+
+      <div id="loginError" class="error-msg hidden"></div>
+
+      <div class="field">
+        <label for="loginUser">Usuario</label>
+        <input id="loginUser" type="text" placeholder="Ej: cliente, empleado o encargado" />
+      </div>
+      <div class="field">
+        <label for="loginPass">Contraseña</label>
+        <input id="loginPass" type="password" placeholder="Tu contraseña" />
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Ingresar</button>
+
+      <div class="demo-btns">
+        <button onclick="quickLogin('cliente','1234')">Demo<br>Cliente</button>
+        <button onclick="quickLogin('empleado','1234')">Demo<br>Empleado</button>
+        <button onclick="quickLogin('encargado','lucero2026')">Demo<br>Encargado</button>
+      </div>
+
+      <p class="note">
+        Aviso: esta validación funciona en modo local del navegador. Para proteger precios reales en la nube se requiere un servidor/backend.
+      </p>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <section id="appView" class="hidden">
+    <header>
+      <div class="header-left">
+        <div class="brand-icon" style="width:36px;height:36px;font-size:16px;">DL</div>
+        <div>
+          <strong style="font-size:1rem;">Distribuidora Lucero</strong>
+          <div style="font-size:0.75rem;color:var(--muted);">Ferretería y Materiales</div>
+        </div>
+        <span id="roleBadge" class="badge"></span>
+      </div>
+      <div class="header-right no-print">
+        <button id="cartToggleBtn" class="btn-secondary" onclick="openCart()">Carrito (<span id="cartCount">0</span>)</button>
+        <button class="btn-secondary" onclick="logout()">Salir</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="tabs no-print">
+        <button class="tab-btn active" data-tab="catalog" onclick="switchTab('catalog')">Catálogo</button>
+        <button id="ordersTabBtn" class="tab-btn hidden" data-tab="orders" onclick="switchTab('orders')">Pedidos / Depósito</button>
+        <button id="newOrderTabBtn" class="tab-btn hidden" data-tab="newOrder" onclick="switchTab('newOrder')">Nuevo Pedido Interno</button>
+      </div>
+
+      <!-- CATALOGO -->
+      <section id="tab-catalog">
+        <div class="controls no-print">
+          <input id="searchInput" type="text" placeholder="Buscar producto o código (SKU)..." oninput="renderCatalog()" />
+          <select id="categoryFilter" onchange="renderCatalog()">
+            <option value="Todos">Todas las categorías</option>
+            <option value="Eléctrica">Eléctrica</option>
+            <option value="Herramientas">Herramientas</option>
+            <option value="Ferretería">Ferretería</option>
+            <option value="Plomería">Plomería</option>
+          </select>
+        </div>
+        <div id="catalogGrid" class="grid"></div>
+      </section>
+
+      <!-- PEDIDOS / DEPOSITO -->
+      <section id="tab-orders" class="hidden">
+        <div class="controls no-print">
+          <button class="btn-secondary" onclick="window.print()">Imprimir hoja de picking</button>
+          <button class="btn-secondary" onclick="sendMissingSummaryWhatsApp()">Enviar faltantes por WhatsApp</button>
+        </div>
+        <div id="ordersList"></div>
+      </section>
+
+      <!-- NUEVO PEDIDO INTERNO -->
+      <section id="tab-newOrder" class="hidden">
+        <div class="card" style="max-width:640px;">
+          <h3>Cargar pedido para armar en depósito</h3>
+          <div class="field">
+            <label>Cliente / Destino</label>
+            <input id="noClient" type="text" placeholder="Ej: Obra Calle San Martín" />
+          </div>
+          <div class="field">
+            <label>Prioridad</label>
+            <select id="noPriority">
+              <option value="Normal">Normal</option>
+              <option value="Urgente">Urgente</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Ítems (uno por línea, formato: cantidad x descripción)</label>
+            <textarea id="noItems" rows="5" placeholder="10 x Disco de corte 115mm&#10;2 x Llave térmica bipolar 25A&#10;5 x Cinta aisladora negra"></textarea>
+          </div>
+          <button class="btn-primary" onclick="createInternalOrder()">Enviar a Depósito</button>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- CART DRAWER -->
+  <div id="cartDrawer" class="drawer-backdrop hidden" onclick="if(event.target===this) closeCart()">
+    <div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Tu Pedido</h3>
+        <button class="btn-secondary" onclick="closeCart()">Cerrar</button>
+      </div>
+      <div id="cartBody" class="drawer-body"></div>
+      <div class="field">
+        <label>Nota para el pedido (opcional)</label>
+        <input id="cartNote" type="text" placeholder="Ej: Retiro por la tarde / Envío" />
+      </div>
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.1rem;margin-bottom:12px;">
+        <span>Total estimado</span>
+        <span id="cartTotal">$0</span>
+      </div>
+      <div style="display:grid;gap:8px;">
+        <button class="btn-ok" onclick="sendCartWhatsApp()">Enviar pedido por WhatsApp</button>
+        <button class="btn-secondary" onclick="window.print()">Imprimir / Guardar PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== CONFIGURACIÓN EDITABLE ======
+    const WHATSAPP_NUMBER = "5491100000000"; // Reemplazá por tu número con código de país (sin + ni espacios)
+
+    const USERS = {
+      cliente:   { pass: "1234",       role: "cliente",   label: "Cliente" },
+      empleado:  { pass: "1234",       role: "empleado",  label: "Empleado / Depósito" },
+      encargado: { pass: "lucero2026", role: "encargado", label: "Encargado" }
+    };
+
+    const CATALOG = [
+      { id: 1, sku: "EL-001", name: "Cable unipolar 2.5mm (rollo 100m)", cat: "Eléctrica", price: 68500 },
+      { id: 2, sku: "EL-002", name: "Llave térmica bipolar 25A", cat: "Eléctrica", price: 11200 },
+      { id: 3, sku: "EL-003", name: "Disyuntor diferencial 2x40A", cat: "Eléctrica", price: 34900 },
+      { id: 4, sku: "EL-004", name: "Cinta aisladora PVC negra 20m", cat: "Eléctrica", price: 2400 },
+      { id: 5, sku: "HE-001", name: "Disco de corte fino 115mm", cat: "Herramientas", price: 1650 },
+      { id: 6, sku: "HE-002", name: "Mecha copa bimetálica 32mm", cat: "Herramientas", price: 14800 },
+      { id: 7, sku: "HE-003", name: "Cinta métrica 5m magnética", cat: "Herramientas", price: 8900 },
+      { id: 8, sku: "FE-001", name: "Tornillo autoperforante T2 (x100)", cat: "Ferretería", price: 3200 },
+      { id: 9, sku: "FE-002", name: "Tarugo nylon N°8 con tope (x100)", cat: "Ferretería", price: 2900 },
+      { id: 10, sku: "FE-003", name: "Cerradura doble paleta estándar", cat: "Ferretería", price: 26500 },
+      { id: 11, sku: "PL-001", name: "Caño termofusión 25mm x 4m", cat: "Plomería", price: 9400 },
+      { id: 12, sku: "PL-002", name: "Cinta teflón alta densidad 3/4", cat: "Plomería", price: 1800 }
+    ];
+
+    const DEFAULT_ORDERS = [
+      {
+        id: "PED-101",
+        client: "Obra Belgrano 450",
+        priority: "Urgente",
+        created: "Hoy",
+        items: [
+          { name: "2 x Cable unipolar 2.5mm (rollo 100m)", status: "listo" },
+          { name: "4 x Llave térmica bipolar 25A", status: "pendiente" },
+          { name: "10 x Cinta aisladora PVC negra 20m", status: "falta" }
+        ]
+      }
+    ];
+
+    // ====== ESTADO ======
+    let currentUser = null;
+    let cart = [];
+    let orders = JSON.parse(localStorage.getItem("dl_orders") || "null") || DEFAULT_ORDERS;
+
+    function fmt(n) { return "$" + Number(n).toLocaleString("es-AR"); }
+
+    function quickLogin(u, p) {
+      document.getElementById("loginUser").value = u;
+      document.getElementById("loginPass").value = p;
+      doLogin();
+    }
+
+    function doLogin() {
+      const u = document.getElementById("loginUser").value.trim().toLowerCase();
+      const p = document.getElementById("loginPass").value;
+      const err = document.getElementById("loginError");
+      if (!USERS[u] || USERS[u].pass !== p) {
+        err.textContent = "Usuario o contraseña incorrectos.";
+        err.classList.remove("hidden");
+        return;
+      }
+      err.classList.add("hidden");
+      currentUser = { user: u, ...USERS[u] };
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("roleBadge").textContent = currentUser.label;
+
+      const isStaff = currentUser.role === "encargado" || currentUser.role === "empleado";
+      document.getElementById("ordersTabBtn").classList.toggle("hidden", !isStaff);
+      document.getElementById("newOrderTabBtn").classList.toggle("hidden", currentUser.role !== "encargado");
+
+      renderCatalog();
+      renderOrders();
+      switchTab("catalog");
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      ["catalog", "orders", "newOrder"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+    }
+
+    function renderCatalog() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const cat = document.getElementById("categoryFilter").value;
+      const grid = document.getElementById("catalogGrid");
+      const filtered = CATALOG.filter(p =>
+        (cat === "Todos" || p.cat === cat) &&
+        (p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q))
+      );
+      grid.innerHTML = filtered.map(p => `
+        <div class="card">
+          <div>
+            <div class="cat">${p.cat}</div>
+            <h3>${p.name}</h3>
+            <div class="sku">SKU: ${p.sku}</div>
+            <div class="price">${fmt(p.price)}</div>
+          </div>
+          <div class="card-actions no-print">
+            <button class="btn-primary" onclick="addToCart(${p.id})">Agregar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      const prod = CATALOG.find(p => p.id === id);
+      const existing = cart.find(c => c.id === id);
+      if (existing) existing.qty++;
+      else cart.push({ ...prod, qty: 1 });
+      updateCartUI();
+    }
+
+    function changeQty(id, delta) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      document.getElementById("cartCount").textContent = cart.reduce((a, c) => a + c.qty, 0);
+      const body = document.getElementById("cartBody");
+      if (!cart.length) {
+        body.innerHTML = '<p style="color:var(--muted);">El carrito está vacío.</p>';
+        document.getElementById("cartTotal").textContent = "$0";
+        return;
+      }
+      body.innerHTML = cart.map(c => `
+        <div class="cart-row">
+          <div>
+            <div style="font-size:0.9rem;font-weight:600;">${c.name}</div>
+            <div style="font-size:0.8rem;color:var(--muted);">${fmt(c.price)} c/u</div>
+          </div>
+          <div class="qty-ctrl">
+            <button onclick="changeQty(${c.id}, -1)">-</button>
+            <span>${c.qty}</span>
+            <button onclick="changeQty(${c.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+      const total = cart.reduce((a, c) => a + c.price * c.qty, 0);
+      document.getElementById("cartTotal").textContent = fmt(total);
+    }
+
+    function openCart() { updateCartUI(); document.getElementById("cartDrawer").classList.remove("hidden"); }
+    function closeCart() { document.getElementById("cartDrawer").classList.add("hidden"); }
+
+    function sendCartWhatsApp() {
+      if (!cart.length) return alert("Agregá al menos un producto.");
+      const note = document.getElementById("cartNote").value.trim();
+      const lines = cart.map(c => `- ${c.qty} x ${c.name} (${fmt(c.price * c.qty)})`);
+      const total = cart.reduce((a, c) => a + c.price * c.qty, 0);
+      let msg = `Hola Distribuidora Lucero! Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nTotal estimado: ${fmt(total)}`;
+      if (note) msg += `\nNota: ${note}`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function saveOrders() { localStorage.setItem("dl_orders", JSON.stringify(orders)); }
+
+    function createInternalOrder() {
+      const client = document.getElementById("noClient").value.trim();
+      const priority = document.getElementById("noPriority").value;
+      const raw = document.getElementById("noItems").value.trim();
+      if (!client || !raw) return alert("Completá el cliente y al menos un ítem.");
+      const items = raw.split("\n").map(l => l.trim()).filter(Boolean).map(name => ({ name, status: "pendiente" }));
+      orders.unshift({ id: "PED-" + (100 + orders.length + 1), client, priority, created: "Recién", items });
+      saveOrders();
+      document.getElementById("noClient").value = "";
+      document.getElementById("noItems").value = "";
+      renderOrders();
+      switchTab("orders");
+    }
+
+    function setItemStatus(oIdx, iIdx, status) {
+      orders[oIdx].items[iIdx].status = status;
+      saveOrders();
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const wrap = document.getElementById("ordersList");
+      if (!orders.length) { wrap.innerHTML = '<p style="color:var(--muted);">No hay pedidos cargados.</p>'; return; }
+      wrap.innerHTML = orders.map((o, oIdx) => {
+        const total = o.items.length;
+        const done = o.items.filter(i => i.status === "listo").length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        return `
+          <div class="order-card">
+            <div class="order-head">
+              <div>
+                <strong>${o.id} — ${o.client}</strong>
+                <div style="font-size:0.8rem;color:var(--muted);">${done}/${total} ítems listos (${pct}%)</div>
+              </div>
+              <span class="pill ${o.priority==='Urgente'?'pill-urgent':'pill-normal'}">${o.priority}</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            ${o.items.map((it, iIdx) => `
+              <div class="item-row">
+                <span>${it.name}</span>
+                <div class="status-group no-print">
+                  <button class="status-btn ${it.status==='pendiente'?'active-pendiente':''}" onclick="setItemStatus(${oIdx},${iIdx},'pendiente')">Pendiente</button>
+                  <button class="status-btn ${it.status==='listo'?'active-listo':''}" onclick="setItemStatus(${oIdx},${iIdx},'listo')">Listo</button>
+                  <button class="status-btn ${it.status==='falta'?'active-falta':''}" onclick="setItemStatus(${oIdx},${iIdx},'falta')">Falta</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function sendMissingSummaryWhatsApp() {
+      const missing = [];
+      orders.forEach(o => {
+        o.items.filter(i => i.status === "falta").forEach(i => missing.push(`- [${o.id} ${o.client}] ${i.name}`));
+      });
+      if (!missing.length) return alert("No hay ítems marcados como Faltante.");
+      const msg = `Distribuidora Lucero — Resumen de Faltantes:\n\n${missing.join("\n")}`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+  </script>
+</body>
+</html>
